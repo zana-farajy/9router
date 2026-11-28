@@ -24,18 +24,20 @@ jobs:
         run: |
           npm install
           npm run build
-          rm -rf .next/cache
 
-      - name: Push to deploy branch
+      - name: Push standalone build to deploy branch
         run: |
           mkdir -p /tmp/deploy_out
-          cp -r .next public package.json next.config.* /tmp/deploy_out/ 2>/dev/null || true
-          cp -r src cli open-sse scripts /tmp/deploy_out/ 2>/dev/null || true
+          cp -r .next/standalone/* /tmp/deploy_out/
+          cp -r .next/standalone/.next /tmp/deploy_out/ 2>/dev/null || true
+          mkdir -p /tmp/deploy_out/.next/static
+          cp -r .next/static/* /tmp/deploy_out/.next/static/
+          cp -r public /tmp/deploy_out/ 2>/dev/null || true
           
           cd /tmp/deploy_out
           git init -b deploy
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Deploy build"
+          git commit -m "Deploy standalone build"
           git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" deploy
