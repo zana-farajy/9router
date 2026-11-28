@@ -18,22 +18,23 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install and Build
         run: |
           npm install
           npm run build
 
-      - name: Prepare Deploy Folder
-        run: |
-          mkdir -p deploy_out
-          cp -r .next public package.json next.config.* deploy_out/ 2>/dev/null || true
-          cp -r src cli open-sse scripts deploy_out/ 2>/dev/null || true
-
       - name: Push to deploy branch
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./deploy_out
-          publish_branch: deploy
+        run: |
+          mkdir -p /tmp/deploy_out
+          cp -r .next public package.json next.config.* /tmp/deploy_out/ 2>/dev/null || true
+          cp -r src cli open-sse scripts /tmp/deploy_out/ 2>/dev/null || true
+          
+          cd /tmp/deploy_out
+          git init -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy build"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" deploy
