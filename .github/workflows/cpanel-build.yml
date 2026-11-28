@@ -24,6 +24,7 @@ jobs:
         run: |
           npm install
           npm run build
+          rm -rf .next/cache
 
       - name: Push to deploy branch
         run: |
